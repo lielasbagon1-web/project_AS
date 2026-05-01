@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attack Surface Guardian</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow" data-i18n="heroEyebrow">Simple Security Demo</p>
+          <h1 data-i18n="heroTitle">מערכת זיהוי ניסיונות פריצה</h1>
+          <p class="hero__text" data-i18n="heroText">
+            מסך פשוט שמראה איך המערכת מזהה ניסיון התחברות חשוד, כולל סימולציית brute force בטוחה ודיווחים ממיילי אבטחה.
+          </p>
+          <div id="authCard" class="auth-card">
+            <div id="authLoggedOut">
+              <p class="auth-card__title" data-i18n="loginTitle">Quick Access</p>
+              <p class="panel__meta" data-i18n="loginText">
+                Enter a display name to personalize the dashboard.
+              </p>
+              <form id="localLoginForm" class="auth-form">
+                <input id="loginName" class="auth-input" type="text" data-i18n-placeholder="namePlaceholder" placeholder="Your name" />
+                <input id="loginEmail" class="auth-input" type="email" data-i18n-placeholder="emailPlaceholder" placeholder="Email (optional)" />
+                <button type="submit" class="button button--primary" data-i18n="loginButton">Enter Dashboard</button>
+              </form>
+              <div id="authHint" class="auth-hint-card panel__meta" data-i18n="loginHelp">
+                No password or external account is needed here.
+              </div>
+            </div>
+            <div id="authLoggedIn" class="auth-logged-in hidden">
+              <p class="auth-card__title" id="welcomeMessage">ברוך הבא</p>
+              <p class="panel__meta" id="welcomeEmail"></p>
+              <button id="logoutBtn" class="button button--ghost" data-i18n="logout">Logout</button>
+            </div>
+          </div>
+          <div class="hero-note" data-i18n="heroNote">
+            חשוב: כל מה שמופיע במסך הוא סימולציה עד שמחברים מקור מידע אמיתי כמו מייל אבטחה.
+          </div>
+        </div>
+        <div class="hero__status">
+          <div class="toolbar-card">
+            <span class="status-card__label" data-i18n="languageLabel">Language</span>
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+              <button id="langEnBtn" class="button button--tiny is-active" type="button">EN</button>
+              <button id="langHeBtn" class="button button--tiny" type="button">HE</button>
+            </div>
+          </div>
+          <div class="status-card">
+            <span class="status-card__label" data-i18n="systemHealth">System Health</span>
+            <strong id="healthBadge" class="health health--loading">Checking</strong>
+          </div>
+          <div class="status-card">
+            <span class="status-card__label" data-i18n="livePolling">Live Polling</span>
+            <strong id="pollingBadge" class="health health--ok">5s Interval</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel panel--metrics">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="snapshotKicker">מצב מהיר</p>
+              <h2 data-i18n="metricsTitle">מה קורה עכשיו</h2>
+            </div>
+            <button id="refreshBtn" class="button button--ghost" data-i18n="refresh">Refresh</button>
+          </div>
+          <p class="panel__note panel__note--top" data-i18n="metricsNote">
+            Quick view of the current authentication traffic and alert volume.
+          </p>
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span data-i18n="eventsInMemory">Events In Memory</span>
+              <strong id="eventsCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span data-i18n="alertsRaised">Alerts Raised</span>
+              <strong id="alertsCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span data-i18n="failedAttempts">Failed Attempts</span>
+              <strong id="failedCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span data-i18n="successRate">Success Rate</span>
+              <strong id="successRate">0%</strong>
+            </article>
+            <article class="metric-card">
+              <span data-i18n="watchedAccounts">Watched Accounts</span>
+              <strong id="watchedAccounts">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel panel--actions">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="controlsKicker">בדיקות</p>
+              <h2 data-i18n="actionsTitle">פעולות פשוטות</h2>
+            </div>
+          </div>
+          <div class="action-grid">
+            <button id="simulateBtn" class="button button--primary" data-i18n="simulateBruteForce">Simulate Brute Force</button>
+            <button id="simulateAccountBtn" class="button button--primary" data-i18n="simulateAccountRisk">Simulate Account Risk</button>
+            <button id="pollMailBtn" class="button button--ghost" data-i18n="pollMail">Check Mail Now</button>
+            <button id="resetBtn" class="button button--danger" data-i18n="resetMemory">Reset Memory</button>
+          </div>
+          <p class="panel__note" data-i18n="actionsNote">
+            Use the built-in simulations to see how the detection console reacts to hostile login behavior.
+          </p>
+        </section>
+
+        <section class="panel panel--alerts">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="alertsKicker">התראות</p>
+              <h2 data-i18n="alertsTitle">מה זוהה</h2>
+            </div>
+            <span id="alertsMeta" class="panel__meta">0 total</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-label" data-i18n="severityLegend">Severity</span>
+            <span class="severity-pill severity-pill--high" data-i18n="high">High</span>
+            <span class="severity-pill severity-pill--medium" data-i18n="medium">Medium</span>
+            <span class="severity-pill severity-pill--low" data-i18n="low">Low</span>
+          </div>
+          <div id="alertsList" class="alert-list empty-state">
+            No alerts yet. The perimeter looks quiet.
+          </div>
+        </section>
+
+        <section class="panel panel--intel">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="intelKicker">מקורות</p>
+              <h2 data-i18n="topIpsTitle">כתובות פעילות</h2>
+            </div>
+          </div>
+          <p class="panel__note panel__note--top" data-i18n="intelNote">
+            IP addresses with the highest amount of observed activity.
+          </p>
+          <div id="topIps" class="intel-list empty-state">No traffic collected yet.</div>
+        </section>
+
+        <section class="panel panel--accounts">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="accountsKicker">חשבונות חשובים</p>
+              <h2 data-i18n="accountsTitle">ניסיונות התחברות לחשבונות</h2>
+            </div>
+          </div>
+          <p class="panel__note panel__note--top" data-i18n="accountsNote">
+            Watch attempts against your email and important third-party services linked to it.
+          </p>
+          <div id="accountsOverview" class="account-grid empty-state">No protected account activity yet.</div>
+        </section>
+
+        <section class="panel panel--mail">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="mailKicker">מייל אבטחה</p>
+              <h2 data-i18n="mailTitle">זיהוי מתוך מיילים</h2>
+            </div>
+          </div>
+          <p class="panel__note panel__note--top" data-i18n="mailNote">
+            Reads security alert emails and compares detected login IPs against your trusted IP list.
+          </p>
+          <form id="mailConfigForm" class="mail-form">
+            <select id="mailProvider" class="auth-input">
+              <option value="gmail">Gmail</option>
+              <option value="outlook">Outlook</option>
+              <option value="yahoo">Yahoo</option>
+              <option value="custom">Custom</option>
+            </select>
+            <input id="mailAddress" class="auth-input" type="email" data-i18n-placeholder="mailAddressPlaceholder" placeholder="כתובת מייל" />
+            <input id="mailImapHost" class="auth-input" type="text" data-i18n-placeholder="mailHostPlaceholder" placeholder="imap.gmail.com" />
+            <input id="mailImapPort" class="auth-input" type="number" value="993" />
+            <input id="mailAppPassword" class="auth-input" type="password" data-i18n-placeholder="mailPasswordPlaceholder" placeholder="App Password" />
+            <button type="submit" class="button button--primary" data-i18n="connectMail">חבר מייל</button>
+          </form>
+          <div id="mailConfigHint" class="auth-hint-card panel__meta" data-i18n="mailConfigHelp">
+            השתמש בסיסמת אפליקציה של המייל, לא בסיסמה הראשית.
+          </div>
+          <div id="mailPortHint" class="auth-hint-card panel__meta" data-i18n="mailPortHelp">
+            המספר הוא ה-port של שרת המייל. ברוב המקרים פשוט משאירים 993.
+          </div>
+          <div id="mailStatus" class="account-grid empty-state">Mail monitor status is not available yet.</div>
+        </section>
+
+        <section class="panel panel--events">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="eventsKicker">אירועים</p>
+              <h2 data-i18n="eventsTitle">ניסיונות התחברות כלליים</h2>
+            </div>
+          </div>
+          <p class="panel__note panel__note--top" data-i18n="eventsNote">
+            Latest authentication attempts, including successful and failed logins.
+          </p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="timestamp">Timestamp</th>
+                  <th data-i18n="user">User</th>
+                  <th data-i18n="sourceIp">Source IP</th>
+                  <th data-i18n="result">Result</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTable">
+                <tr>
+                  <td colspan="4" class="empty-cell" data-i18n="noEvents">No events available.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel--account-events">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="accountEventsKicker">חשבונות חשובים</p>
+              <h2 data-i18n="accountEventsTitle">ניסיונות אחרונים לחשבונות חשובים</h2>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="timestamp">Timestamp</th>
+                  <th data-i18n="service">Service</th>
+                  <th data-i18n="account">Account</th>
+                  <th data-i18n="location">Location</th>
+                  <th data-i18n="result">Result</th>
+                </tr>
+              </thead>
+              <tbody id="accountEventsTable">
+                <tr>
+                  <td colspan="5" class="empty-cell" data-i18n="noAccountEvents">No account attempts available.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel--mail-events">
+          <div class="panel__header">
+            <div>
+              <p class="panel__kicker" data-i18n="mailEventsKicker">מיילי אבטחה</p>
+              <h2 data-i18n="mailEventsTitle">ניסיונות שזוהו מתוך מיילים</h2>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="timestamp">Timestamp</th>
+                  <th data-i18n="service">Service</th>
+                  <th data-i18n="sourceIp">Source IP</th>
+                  <th data-i18n="trusted">Trusted</th>
+                  <th data-i18n="result">Result</th>
+                </tr>
+              </thead>
+              <tbody id="mailEventsTable">
+                <tr>
+                  <td colspan="5" class="empty-cell" data-i18n="noMailEvents">No login attempts were extracted from mail yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
